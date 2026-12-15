@@ -1,0 +1,18 @@
+{
+  "code": "3.5",
+  "title": "面向 Agentic 负载的高保真 vLLM Simulator 与推理成本优化",
+  "direction": "方向三 · 推理经济性",
+  "required_packages": [
+    "vllm",
+    "torch"
+  ],
+  "required_commands": [
+    "git"
+  ],
+  "required_paths": [
+    "data/traces"
+  ],
+  "hardware_notes": [
+    "真实服务校准需要 GPU 运行 vLLM；离线回放可先行"
+  ]
+}
