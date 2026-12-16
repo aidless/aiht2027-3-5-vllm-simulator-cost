@@ -11,6 +11,7 @@
 - [x] 本仓已按课题建立，官网课题信息已核对（见文末来源）。
 - [x] 本地标准库环境探针和单元测试可跑，只报告缺件，不冒充完成。
 - [ ] 核心原型、真实数据、真实硬件验证均未开始，具体阻塞见下方和 `RESEARCH.md`。
+- [x] 2026-12-16 最小原型已落地：事件级步进调度 + 5 参数成本模型 + c_recompute 最小二乘拟合/误差报告（`src/event_simulator.py`、`src/cost_model.py`）；`python3 scripts/run_demo.py` 生成 `results/demo.json`（合成 + Weka 头样本各一遍）。无真实 GPU 日志时拟合为演示，参数未标定，详见 RESEARCH 末尾「本轮实测」。
 
 ## 快速开始
 

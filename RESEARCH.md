@@ -67,3 +67,10 @@
 - 判据硬门：报相对误差中位数/P90/样本量/负载档；纯块命中率偏乐观上限的自限延续，块对齐折损单列。
 - 当前阻塞/下一步：GPU 算力额度未确认；是否接受内核+bench 标定路线待 Mentor 确认。
 - 依据：本地五簇深挖档案 `aiht2027-research/dossiers/simulator-cluster.md §4`（外部数字仅引用其中已核验标注者，未核实项不得引用）。本节是研究设计回写，不代表核心原型已完成。
+
+## 本轮实测（2026-12-16 全做批次二）
+
+- 实现：`src/event_simulator.py` 事件级步进调度（FCFS + token-budget 准入、chunked prefill、decode 每步每请求至多 1 token）+ `src/cost_model.py` 5 参数（c_recompute/c_hit/c_sched/c_decode/c_queue）+ `fit_c_recompute` 最小二乘 + `error_report`（中位/P90/样本量/负载档，块对齐折损单列）；块内核复刻 3.2 设计于 `src/kv_cache_simulator.py`（注明来源，不跨仓 import）。`python3 scripts/run_demo.py` 生成 `results/demo.json`。
+- 复跑命令与结果：`python3 -m unittest discover -s tests` → Ran 8 tests OK（调度守恒：每步预算/并发不超限、prefill/decode token 求和守恒；拟合在人工线性数据回收斜率；误差口径手算）。demo 合成块（n=72，容量 256 块/budget 512）：块命中率 0.5658、696 步；Weka 头样本块（2 轨迹/74 请求，容量 4096/budget 4096）：命中率 0.9357（93275/99686 块）、41873 步、块对齐折损 2286 token 单列。
+- 标定演示（非实测）：无真实 GPU 日志。用真值 c=0.0022 s/token 生成合成观测后拟合回收 0.002200、R²≈1.0000，证明拟合函数正确；其余参数为未标定占位，故预测 vs 合成观测误差大（中位 −0.268/−0.511、P90 2.90/1.31）——这是占位参数误差演示，不代表仿真保真度，禁止引用为误差结论。
+- 限制：命中在准入时一次性结算（真实引擎边算边插）；decode 并行步近似；无 GPU 标定前所有绝对延迟/成本数字不可对外引用。
